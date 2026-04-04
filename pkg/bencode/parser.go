@@ -1,4 +1,4 @@
-package main
+package bencode
 
 import (
 	"bufio"
@@ -23,6 +23,7 @@ type Metainfo struct {
 	Announce string
 	InfoHash [20]byte
 	FileName string
+	Length   int
 }
 
 // Decode reads bencoded data from an io.Reader and returns the parsed object
@@ -206,6 +207,9 @@ func ParseTorrent(path string) (*Metainfo, error) {
 		if name, ok := info["name"].([]byte); ok {
 			meta.FileName = string(name)
 		}
+		if length, ok := info["length"].(int); ok {
+			meta.Length = length
+		}
 
 		bencodeInfo, err := Marshal(info)
 		if err != nil {
@@ -215,24 +219,4 @@ func ParseTorrent(path string) (*Metainfo, error) {
 	}
 
 	return meta, nil
-}
-
-func main() {
-	fmt.Println("\nGoTorrent v0.1: Bencode Parser")
-	// Usage: go run bencode.go filename.torrent
-
-	if len(os.Args) < 2 {
-		fmt.Println("Please provide a .torrent file path")
-		return
-	}
-
-	meta, err := ParseTorrent(os.Args[1])
-	if err != nil {
-		fmt.Printf("Error: %v\n", err)
-		return
-	}
-
-	fmt.Printf("File Name:    %s\n", meta.FileName)
-	fmt.Printf("Announce URL: %s\n", meta.Announce)
-	fmt.Printf("Info Hash:    %x\n", meta.InfoHash)
 }
